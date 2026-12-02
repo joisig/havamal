@@ -118,7 +118,7 @@ Deno.test("debugger: steps, steps over, goes back, breaks, and ends like a run",
 });
 Deno.test("the page's scripts parse", () => {
   // Function cannot hold import statements, so those lines are dropped; everything else must be sound
-  for (const f of ["app.js", "worker.js", "debug-worker.js", "help.js"]) new Function(Deno.readTextFileSync(new URL(`../web/${f}`, import.meta.url)).replace(/^import .*$/gm, "").replace(/^export (default )?/gm, ""));
+  for (const f of ["app.js", "worker.js", "debug-worker.js", "plan-worker.js", "help.js"]) new Function(Deno.readTextFileSync(new URL(`../web/${f}`, import.meta.url)).replace(/^import .*$/gm, "").replace(/^export (default )?/gm, ""));
 });
 Deno.test("debugger keeps the stack when a poem ends by itself", () => {
   const d = new Debugger("Fimm á gumi\n en fjögur maðr,\nþrír eru nú Þökk;\nnú er hundrað\n Heimdalli fært,\nengu trúir Óðinn meir.", "");
@@ -130,4 +130,45 @@ Deno.test("every listed god is a no-op with the stave it is listed under", async
   for (const [c, gods] of Object.entries(data.godsByStave as Record<string, string[]>)) for (const g of gods) { eq(stave(g.toLowerCase()), c, g); eq(words(g)[0].kind, "god", g); eq(gods.filter((x) => x === g).length, 1, g + " listed once"); }
   const all = Object.values(data.godsByStave as Record<string, string[]>).flat();
   for (const g of ["Óðinn", "Týr", "Þór", "Baldur", "Loki", "Huginn", "Muninn", "Mjölnir", "Kvasir", "Dvalinn"]) eq(all.includes(g), true, g);
+});
+Deno.test("Kjarni prototype: positions, lines, main:, token kinds and the plan", async () => {
+  const { assemble, kcheck, kwords, spell } = await import("../src/kjarni.ts");
+  const { plan } = await import("../src/plan.ts");
+  const src = "main:\n; a comment\nread lines map: #2 57 f()\npart f: >x $x \"ab\" drop if( 1 | 2 | 3 )\n";
+  const p = assemble(src), at = (t: string) => src.indexOf(t);
+  eq(p.main.map((i) => i.at).join(), [at("read"), at("lines"), at("map:"), at("57"), undefined, undefined, at("f()")].join(), "each token's first instruction knows where it starts");
+  eq((p.main[2] as { body: { at?: number }[] }).body[0].at, at("#2"), "the word under a prefix");
+  eq(p.parts.f.at(-1)!.at, undefined, "control has no place to stop");
+  eq(spell(57n), "50 7 add", "spell");
+  const ks = kwords(src), kind = (t: string) => ks.find((w) => w.start === at(t))?.kind;
+  eq(["main:", "; a comment", "read", "#2", "57", "f()", "map:", ">x", "$x", '"ab"', "if(", "|", "part"].map(kind).join(), "heading,comment,op,ord,num,call,mod,bind,get,text,ctl,ctl,heading", "kinds");
+  for (const w of ks) if (/\s/.test(src.slice(w.start, w.end).replace(/^; a comment$/, ""))) throw new Error("span");
+  eq(kcheck(src).length, 0, "sound");
+  eq(kwords("1 >tala-á $tala-á print").map((w) => w.kind).join(), "num,bind,get,op", "nouns named as the assembler takes them");
+  eq(kcheck("read\nlines\nnosuch print").map((e) => e.line).join(), "3", "an error says its line");
+  eq(kcheck('read\n"ab\nprint')[0].line, 2, "a quote stays on its line");
+  eq(kcheck("read main:").length, 1, "main: only first");
+  eq(kcheck("; x\nread f()")[0].line, 2, "a missing part says where it is called");
+  const d = new Debugger(src, "ab\ncd\n", true);
+  eq(d.view().word, at("read"), "the debugger starts on the first Kjarni word"); d.step(); eq(d.view().word, at("lines"), "and steps by tokens");
+  d.to(new Set([at("$x")])); d.go(); eq(d.view().word, at("$x"), "breaks inside a part");
+  const r = plan(assemble("read lines nums freq map: reverse sort reverse 3 take map: #2 fold: mul print"), data as any);
+  eq(`${r.stanzas} ${r.parts} ${r.stuck.length}`, "2 0 0", "the plan");
+});
+Deno.test("every poem as Kjarni assembles to the same program", async () => {
+  const { assemble, unassemble } = await import("../src/kjarni.ts");
+  const { dump } = await import("../src/havamal.ts");
+  for (const [n, src] of data.poems as string[][]) { const p = compile(src), k = unassemble(p, src); eq(dump(assemble(k)), dump(p), n); eq(k.split("\n").some((l) => l.length > 90), false, `${n}: one line of Kjarni per line of verse`); }
+  eq(unassemble(assemble("1 >kýr kýr() part kýr: 2 print")), "1 >kýr kýr()\n\npart kýr:\n2 print\n", "part names in Icelandic");
+});
+Deno.test("a poem may open with § and its name, and nowhere else", async () => {
+  const { unassemble } = await import("../src/kjarni.ts");
+  const src = poem("2024-01a"), named = "\n  § Hávamál 5, or: Heyri\n" + src, o: string[] = [];
+  run(compile(named), "1 2\n3 4\n", (s) => o.push(s)); eq(o.join(), "2", "runs");
+  eq(check(named).length, 0, "the metre holds"); eq(check("§ a\n\n" + src).length, 0, "a blank line after it");
+  eq(check(src.replace("Greiðir", "§ b\nGreiðir"))[0]?.message.includes("fyrstu línu"), true, "§ later is an error");
+  const w = words(named); eq(w[0].kind, "title", "kind"); eq(named.slice(w[0].start, w[0].end), "§ Hávamál 5, or: Heyri", "span"); eq(w[1].kind, "op", "then the verse");
+  const a = analyze(named), heyri = a.find((x) => named.slice(x.start, x.end) === "Heyri")!; eq(heyri.staves.map((s) => named.slice(s, s + 9)).join(), "hendingar", "staves still pair by line");
+  const d = new Debugger(named, "1 2\n"); eq(d.view().word, named.indexOf("Heyri sá"), "debugger starts at the verse");
+  eq(unassemble(compile(named), named).split("\n")[0], "; § Hávamál 5, or: Heyri", "Kjarni keeps the name as a comment");
 });

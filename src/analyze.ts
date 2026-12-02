@@ -94,7 +94,7 @@ function staveMates(src: string, info: WordInfo[]): void {
   const flush = () => { for (const a of group) a.staves = group.filter((b) => b !== a && stave(text(src, b)) === stave(text(src, a))).map((b) => b.start); group = []; };
   for (const line of src.split("\n")) {
     const here = info.filter((w) => w.start >= base && w.start < base + line.length);
-    if (!line.trim() || here.some((w) => w.kind === "heading")) { flush(); row = 0; }
+    if (!line.trim() || here.some((w) => w.kind === "heading" || w.kind === "title")) { flush(); row = 0; }
     else {
       group.push(...here.filter((w) => !["small", "mod", "text", "ornament", "heading"].includes(w.kind)));
       if (row % 3 !== 0) flush(); // after the second half of a long line, and after a full line

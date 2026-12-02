@@ -8605,11 +8605,11 @@ function letterRune(w) {
   ] : void 0;
 }
 function readLine(src, no, base) {
-  const words2 = [];
+  const words3 = [];
   for (const m of src.matchAll(/„([^“]*)“|([\p{L}\p{M}]+)|([^\s\p{L}.,;:!?–—-])/gu)) {
     if (m[3]) fail(no, `\xF3leyfilegt t\xE1kn: ${m[3]}`);
     if (m[1] !== void 0) {
-      words2.push({
+      words3.push({
         raw: m[0],
         text: m[1],
         small: false,
@@ -8618,7 +8618,7 @@ function readLine(src, no, base) {
       continue;
     }
     const w = m[2].normalize("NFC").toLowerCase();
-    words2.push({
+    words3.push({
       raw: w,
       tok: Object.hasOwn(WORDS, w) ? WORDS[w] : letterRune(w),
       small: SMALL.has(w),
@@ -8627,7 +8627,7 @@ function readLine(src, no, base) {
   }
   return {
     no,
-    words: words2,
+    words: words3,
     src
   };
 }
@@ -8636,11 +8636,11 @@ function scan(parts, full) {
   const lifts = parts.map((p) => p.words.filter((w) => !w.small && w.text === void 0));
   const st = lifts.map((l) => l.filter((w) => w.tok));
   const all = st.flat();
-  const classes = [
+  const classes2 = [
     ...new Set(all.map((w) => stave(w.raw)))
   ];
-  if (classes.length !== 1) fail(no, `stu\xF0lar ekki: ${all.map((w) => w.raw).join(", ") || "engin kv\xE6\xF0isor\xF0"}`);
-  for (const w of lifts.flat()) if (!w.tok && stave(w.raw) === classes[0]) fail(no, `\xF3\xFEekkt or\xF0 ber staf: ${w.raw}`);
+  if (classes2.length !== 1) fail(no, `stu\xF0lar ekki: ${all.map((w) => w.raw).join(", ") || "engin kv\xE6\xF0isor\xF0"}`);
+  for (const w of lifts.flat()) if (!w.tok && stave(w.raw) === classes2[0]) fail(no, `\xF3\xFEekkt or\xF0 ber staf: ${w.raw}`);
   if (all.filter((w) => w.tok[0] === "god").length > 1) fail(no, "a\xF0eins eitt go\xF0 \xED l\xEDnu");
   if (full) {
     if (all.length < 2 || all.length > 3) fail(no, `full l\xEDna ber 2\u20133 stafi, h\xE9r ${all.length}`);
@@ -8742,13 +8742,19 @@ function half(ls, names) {
   ];
   return emit(ls, names);
 }
+var TITLE = /^\s*§/;
+var titleLine = (lines) => {
+  const i = lines.findIndex((s) => s.trim());
+  return i >= 0 && TITLE.test(lines[i]) ? i : -1;
+};
 function readBlocks(src) {
   const blocks = [
     []
-  ];
+  ], lines = src.split("\n"), title = titleLine(lines);
   let base = 0;
-  src.split("\n").forEach((s, i) => {
-    if (s.trim()) blocks.at(-1).push(readLine(s, i + 1, base));
+  lines.forEach((s, i) => {
+    if (i !== title && TITLE.test(s)) fail(i + 1, "\xA7 og nafn lj\xF3\xF0sins mega a\xF0eins standa \xED fyrstu l\xEDnu");
+    if (s.trim() && i !== title) blocks.at(-1).push(readLine(s, i + 1, base));
     else if (blocks.at(-1).length) blocks.push([]);
     base += s.length + 1;
   });
@@ -8785,7 +8791,18 @@ function check(src) {
 function words(src) {
   const out = [];
   let at = 0;
-  for (const line of src.split("\n")) {
+  const lines = src.split("\n"), title = titleLine(lines);
+  for (const [i, line] of lines.entries()) {
+    if (i === title) {
+      const s = line.search(/\S/);
+      out.push({
+        start: at + s,
+        end: at + line.trimEnd().length,
+        kind: "title"
+      });
+      at += line.length + 1;
+      continue;
+    }
     const head = /þáttur(\s+munins)?\s*$/iu.test(line.normalize("NFC"));
     for (const m of line.matchAll(/„[^“]*“|[\p{L}\p{M}]+/gu)) {
       const w = m[0].normalize("NFC").toLowerCase(), small = SMALL.has(w);
@@ -9941,7 +9958,7 @@ function staveMates(src, info) {
   };
   for (const line of src.split("\n")) {
     const here = info.filter((w) => w.start >= base && w.start < base + line.length);
-    if (!line.trim() || here.some((w) => w.kind === "heading")) {
+    if (!line.trim() || here.some((w) => w.kind === "heading" || w.kind === "title")) {
       flush();
       row = 0;
     } else {
@@ -9985,6 +10002,344 @@ function sameNouns(info, heads, link) {
   for (const places of byName.values()) for (const a of places) for (const b of places) link("same", a, b);
 }
 
+// src/kjarni.ts
+var NUMERALS = new Set([
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  20,
+  30,
+  40,
+  50,
+  60,
+  70,
+  80,
+  90,
+  100,
+  120,
+  1e3
+].map(BigInt));
+var PREFIX = /* @__PURE__ */ new Set([
+  "map",
+  "filter",
+  "fold",
+  "scan",
+  "not"
+]);
+function number(n) {
+  const num = (x) => ({
+    op: "num",
+    n: x
+  }), prim = (name) => ({
+    op: "prim",
+    name
+  });
+  if (NUMERALS.has(n)) return [
+    num(n)
+  ];
+  for (const base of [
+    1000n,
+    100n
+  ]) if (n >= base) {
+    const q = n / base, r2 = n % base;
+    return [
+      ...q === 1n ? [
+        num(base)
+      ] : [
+        ...number(q),
+        num(base),
+        prim("mul")
+      ],
+      ...r2 ? [
+        ...number(r2),
+        prim("add")
+      ] : []
+    ];
+  }
+  const r = n % 10n;
+  return [
+    num(n - r),
+    num(r),
+    prim("add")
+  ];
+}
+function words2(c) {
+  return c.reduce((t, i) => t + (i.op === "text" && i.s.length !== 1 ? 0 : "body" in i && i.op !== "while" ? words2(i.body) : i.op === "if" ? words2(i.cond) + words2(i.then) + words2(i.else) : i.op === "while" ? words2(i.cond) + words2(i.body) : 1), 0);
+}
+var uncomment = (src) => src.replace(/^[ \t]*;.*$/gm, (m) => " ".repeat(m.length));
+var TOKEN = /"((?:[^"\\\n]|\\.)*)"|[^\s"]+|"/g;
+var CONTROL = [
+  "if(",
+  "while(",
+  "until(",
+  "|",
+  ")"
+];
+function spell2(n) {
+  return number(n).map((i) => i.op === "num" ? String(i.n) : i.name).join(" ");
+}
+function assemble(src) {
+  const clean = uncomment(src);
+  const toks = [
+    ...clean.matchAll(TOKEN)
+  ].map((m) => ({
+    t: m[0],
+    s: m[1],
+    i: m.index
+  }));
+  let p = 0;
+  const lineOf = (i) => clean.slice(0, i).split("\n").length;
+  const stray = toks.find((x) => x.t === '"');
+  if (stray) throw new MalError(`kjarni line ${lineOf(stray.i)}: a quote without its pair on the line`, lineOf(stray.i));
+  const fail2 = (m) => {
+    const at = toks[Math.min(p, toks.length) - 1] ?? toks[0], line = at ? lineOf(at.i) : 1;
+    throw new MalError(`kjarni line ${line}: ${m} (near ${toks.slice(Math.max(0, p - 4), p + 2).map((x) => x.t).join(" ")})`, line);
+  };
+  const calls = /* @__PURE__ */ new Set();
+  function one() {
+    const i = toks[p]?.i;
+    const out = word();
+    if (out[0].op !== "if" && out[0].op !== "while") out[0].at = i;
+    return out;
+  }
+  function word() {
+    const { t, s } = toks[p++] ?? fail2("unexpected end");
+    if (s !== void 0) {
+      try {
+        return [
+          {
+            op: "text",
+            s: JSON.parse(`"${s}"`)
+          }
+        ];
+      } catch {
+        return fail2(`bad text ${t}`);
+      }
+    }
+    if (/^\d+$/.test(t)) return number(BigInt(t));
+    if (/^#[1-9]$/.test(t)) return [
+      {
+        op: "at",
+        n: Number(t[1])
+      }
+    ];
+    if (t[0] === ">") return [
+      {
+        op: "bind",
+        name: t.slice(1),
+        where: "own"
+      }
+    ];
+    if (t[0] === "$") return [
+      {
+        op: "get",
+        name: t.slice(1),
+        where: "own"
+      }
+    ];
+    if (/^[\p{L}\p{N}_-]+\(\)$/u.test(t)) {
+      calls.add(t.slice(0, -2));
+      return [
+        {
+          op: "call",
+          name: t.slice(0, -2)
+        }
+      ];
+    }
+    if (t.endsWith(":") && PREFIX.has(t.slice(0, -1))) {
+      const body = one();
+      if (body.length !== 1 || [
+        "if",
+        "while"
+      ].includes(body[0].op)) fail2(`${t} acts on one word`);
+      return [
+        {
+          op: t.slice(0, -1),
+          body
+        }
+      ];
+    }
+    if (t === "if(") {
+      const cond = until("|", 3), then = until("| )", 3), els = toks[p - 1].t === "|" ? until(")", 6) : [];
+      return [
+        {
+          op: "if",
+          cond,
+          then,
+          else: els
+        }
+      ];
+    }
+    if (t === "while(" || t === "until(") return [
+      {
+        op: "while",
+        negate: t === "until(",
+        cond: until("|", 3),
+        body: until(")", 3)
+      }
+    ];
+    if (PRIMS.includes(t)) return [
+      {
+        op: "prim",
+        name: t
+      }
+    ];
+    return fail2(`unknown word ${t}`);
+  }
+  function until(ends, most) {
+    const out = [], stop = ends.split(" ");
+    while (p < toks.length && !stop.includes(toks[p].t)) out.push(...one());
+    if (p++ >= toks.length) fail2(`missing ${ends}`);
+    if (out.some((i) => i.op === "if" || i.op === "while")) fail2("no choice inside a choice; make it a part");
+    if (most && words2(out) > most) fail2(`${words2(out)} words where a verse has room for ${most}`);
+    if (!out.length) fail2("an empty branch");
+    return out;
+  }
+  const prog = {
+    main: [],
+    parts: {},
+    memo: []
+  };
+  let cur = prog.main;
+  if (toks[0]?.t === "main:") p++;
+  while (p < toks.length) {
+    const { t } = toks[p];
+    if (t === "main:") {
+      p++;
+      fail2("main: comes first, or not at all");
+    }
+    if (t === "part" || t === "memo") {
+      const name = toks[p + 1]?.t.replace(/:$/, "");
+      if (!name || prog.parts[name]) fail2(`bad part ${name}`);
+      cur = prog.parts[name] = [];
+      if (t === "memo") prog.memo.push(name);
+      p += 2;
+    } else cur.push(...one());
+  }
+  for (const c of calls) if (!prog.parts[c]) throw new MalError(`kjarni: no part ${c}`, lineOf(toks.find((x) => x.t === c + "()").i));
+  resolve(prog);
+  return prog;
+}
+function kcheck(src) {
+  try {
+    assemble(src);
+    return [];
+  } catch (e) {
+    if (e instanceof MalError) return [
+      e
+    ];
+    throw e;
+  }
+}
+function kwords(src) {
+  const out = [];
+  for (const m of src.matchAll(/^([ \t]*)(;.*)$/gm)) out.push({
+    start: m.index + m[1].length,
+    end: m.index + m[0].length,
+    kind: "comment"
+  });
+  let head = false;
+  for (const m of uncomment(src).matchAll(TOKEN)) {
+    const t = m[0], w = {
+      start: m.index,
+      end: m.index + t.length
+    };
+    const kind = (k, gloss) => out.push({
+      ...w,
+      kind: k,
+      gloss
+    });
+    if (head) {
+      head = false;
+      kind("heading", t.replace(/:$/, ""));
+      continue;
+    }
+    if (m[1] !== void 0) {
+      let s;
+      try {
+        s = JSON.parse(`"${m[1]}"`);
+      } catch {
+      }
+      if (s === void 0) kind("bad");
+      else kind("text", s);
+    } else if (/^\d+$/.test(t)) kind("num", t);
+    else if (/^#[1-9]$/.test(t)) kind("ord", t[1]);
+    else if (t[0] === ">") kind("bind", t.slice(1));
+    else if (t[0] === "$") kind("get", t.slice(1));
+    else if (/^[\p{L}\p{N}_-]+\(\)$/u.test(t)) kind("call", t.slice(0, -2));
+    else if (t.endsWith(":") && PREFIX.has(t.slice(0, -1))) kind("mod", t.slice(0, -1));
+    else if (CONTROL.includes(t)) kind("ctl", t);
+    else if (t === "part" || t === "memo") {
+      head = true;
+      kind("heading", t);
+    } else if (t === "main:") kind("heading", "main");
+    else if (PRIMS.includes(t)) kind("op", t);
+    else kind("bad");
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+function unassemble(p, src) {
+  const lineOf = (at) => at === void 0 || src === void 0 ? void 0 : src.slice(0, at).split("\n").length;
+  const first = (i) => i.at ?? ("cond" in i ? first(i.cond[0]) : void 0);
+  const tok = (i) => {
+    switch (i.op) {
+      case "num":
+        return String(i.n);
+      case "text":
+        return JSON.stringify(i.s);
+      case "at":
+        return `#${i.n}`;
+      case "bind":
+        return `>${i.name}`;
+      case "get":
+        return "$" + i.name;
+      case "call":
+        return `${i.name}()`;
+      case "prim":
+        return i.name;
+      case "if":
+        return `if( ${seq(i.cond)} | ${seq(i.then)}${i.else.length ? ` | ${seq(i.else)}` : ""} )`;
+      case "while":
+        return `${i.negate ? "until" : "while"}( ${seq(i.cond)} | ${seq(i.body)} )`;
+      default:
+        return `${i.op}: ${tok(i.body[0])}`;
+    }
+  };
+  const seq = (c) => c.map(tok).join(" ");
+  const block = (c) => {
+    const rows = [];
+    let line, row = [];
+    for (const i of c) {
+      const l = lineOf(first(i));
+      if (row.length && l !== void 0 && l !== line) {
+        rows.push(row.join(" "));
+        row = [];
+      }
+      if (l !== void 0) line = l;
+      row.push(tok(i));
+    }
+    if (row.length) rows.push(row.join(" "));
+    return rows.join("\n");
+  };
+  const top = src?.split("\n").find((l) => l.trim()), name = top && /^\s*§/.test(top) ? top.trim() : void 0;
+  return (name ? `; ${name}
+` : "") + [
+    block(p.main),
+    ...Object.entries(p.parts).map(([n, c]) => `${p.memo.includes(n) ? "memo" : "part"} ${n}:
+${block(c)}`)
+  ].join("\n\n") + "\n";
+}
+
 // src/debug.ts
 var Debugger = class {
   input;
@@ -9994,13 +10349,14 @@ var Debugger = class {
   ended;
   past;
   prog;
-  constructor(src, input) {
+  /** `kjarni`: the source is Kjarni text, not verse. */
+  constructor(src, input, kjarni = false) {
     this.input = input;
     this.out = "";
     this.steps = 0;
     this.past = [];
     this.top = () => this.m.tasks[this.m.tasks.length - 1];
-    this.prog = compile(src);
+    this.prog = kjarni ? assemble(src) : compile(src);
     this.load();
   }
   load() {
@@ -10116,13 +10472,207 @@ var Debugger = class {
     };
   }
 };
+
+// src/plan.ts
+var classes = (ws) => new Set(ws.map((w) => stave(w.toLowerCase())));
+function plan(p, data) {
+  const OPS = new Map(data.ops.map(([n, h]) => [
+    n,
+    classes(h)
+  ]));
+  const SYMS = new Map(data.symbols.map(([s, g]) => [
+    s === "space" ? " " : s === "newline" ? "\n" : s,
+    classes(g)
+  ]));
+  const NUMS = data.numeralWords, ORDS = data.ordinalWords;
+  const GODS = new Set(Object.keys(data.godsByStave));
+  const NOUNS = [
+    ...classes(data.nouns)
+  ];
+  const BAD = 1e3;
+  function item(i) {
+    switch (i.op) {
+      case "num":
+        return {
+          fixed: classes(NUMS[String(i.n)])
+        };
+      case "at":
+        return {
+          fixed: classes(ORDS[i.n])
+        };
+      case "prim":
+        return {
+          fixed: OPS.get(i.name)
+        };
+      // no Icelandic word starts with c, q, w, x or z, so those stay in „…“, outside the metre
+      case "text":
+        return i.s.length !== 1 || /[cqwxz]/i.test(i.s) ? null : {
+          fixed: SYMS.get(i.s) ?? /* @__PURE__ */ new Set([
+            stave(i.s.toLowerCase())
+          ])
+        };
+      case "bind":
+      case "get":
+      case "call":
+        return {
+          name: i.name
+        };
+      case "map":
+      case "filter":
+      case "fold":
+      case "scan":
+      case "not":
+        return item(i.body[0]);
+      default:
+        throw new Error(i.op);
+    }
+  }
+  const items = (c) => c.map(item).filter((x) => x !== null);
+  const names = /* @__PURE__ */ new Set();
+  const each = (c) => c.forEach((i) => {
+    if (i.op === "if") {
+      [
+        i.cond,
+        i.then,
+        i.else
+      ].forEach(each);
+    } else if (i.op === "while") {
+      [
+        i.cond,
+        i.body
+      ].forEach(each);
+    } else {
+      const x = item(i);
+      if (x?.name) names.add(x.name);
+    }
+  });
+  [
+    p.main,
+    ...Object.values(p.parts)
+  ].forEach(each);
+  const named = new Map([
+    ...names
+  ].map((n, k) => [
+    n,
+    NOUNS[k % NOUNS.length]
+  ]));
+  const cls = (x) => x.fixed ?? /* @__PURE__ */ new Set([
+    named.get(x.name)
+  ]);
+  const line = (xs) => {
+    if (!xs.length || xs.length > 3) return false;
+    const both = [
+      ...cls(xs[0])
+    ].filter((c) => xs.every((x) => cls(x).has(c)));
+    return xs.length > 1 ? both.length > 0 : both.some((c) => GODS.has(c));
+  };
+  const inHalf = (xs) => Array.from({
+    length: xs.length + 1
+  }, (_, k) => k).some((k) => (k === 0 || line(xs.slice(0, k))) && (k === xs.length || line(xs.slice(k))));
+  let stuck = [];
+  function unit(code, what) {
+    const memo = /* @__PURE__ */ new Map();
+    const go = (n, pos) => {
+      if (n === code.length) return pos === 0 ? 0 : 4 - pos;
+      const k = `${n},${pos}`;
+      if (memo.has(k)) return memo.get(k);
+      let best2 = Infinity;
+      const i = code[n];
+      if (i.op === "if" || i.op === "while") {
+        const bad = [
+          line(items(i.cond)),
+          line(items(i.op === "if" ? i.then : i.body)),
+          i.op === "while" || !i.else.length || inHalf(items(i.else))
+        ].filter((x) => !x).length;
+        const whole = i.op === "if" && i.else.length > 0;
+        {
+          const wait = whole ? (4 - pos) % 4 : pos % 2;
+          best2 = wait + (whole ? 4 : 2) + BAD * bad + go(n + 1, whole ? 0 : (pos + wait + 2) % 4);
+        }
+      } else {
+        const xs = [];
+        let m = n;
+        while (m < code.length && ![
+          "if",
+          "while"
+        ].includes(code[m].op)) {
+          const x = item(code[m]);
+          if (x) {
+            xs.push(x);
+            if (xs.length > 3) break;
+          }
+          m++;
+          if (xs.length && (line(xs) || xs.length === 1)) best2 = Math.min(best2, 1 + (line(xs) ? 0 : BAD) + go(m, (pos + 1) % 4));
+          else if (!xs.length) best2 = Math.min(best2, go(m, pos));
+        }
+      }
+      memo.set(k, best2);
+      return best2;
+    };
+    const r = go(0, 0);
+    if (r >= BAD) stuck.push(`${what} (${Math.floor(r / BAD)})`);
+    return r;
+  }
+  const total = () => {
+    stuck = [];
+    let t = 0;
+    for (const [n, c] of [
+      [
+        "main",
+        p.main
+      ],
+      ...Object.entries(p.parts)
+    ]) {
+      const r = unit(c, n);
+      t += r;
+    }
+    return t;
+  };
+  let best = Infinity, keep = new Map(named), seed = 1;
+  const rnd = (n) => (seed = seed * 1103515245 + 12345 & 2147483647, (seed >> 8) % n);
+  for (let start2 = 0; start2 < 6; start2++) {
+    for (const n of names) named.set(n, NOUNS[start2 ? rnd(NOUNS.length) : 0]);
+    let here = total();
+    for (let sweep = 0, better = true; better && sweep < 4; sweep++) {
+      better = false;
+      for (const n of names) for (const c of NOUNS) {
+        const old = named.get(n);
+        if (c === old) continue;
+        named.set(n, c);
+        const t = total();
+        if (t < here) {
+          here = t;
+          better = true;
+        } else named.set(n, old);
+      }
+    }
+    if (here < best) {
+      best = here;
+      keep = new Map(named);
+    }
+  }
+  for (const [n, c] of keep) named.set(n, c);
+  total();
+  return {
+    stanzas: best % BAD / 4,
+    parts: Object.keys(p.parts).length,
+    names: names.size,
+    stuck
+  };
+}
 export {
   Debugger,
   analyze,
+  assemble,
   check,
   compile,
   dump,
+  kcheck,
+  kwords,
+  plan,
   run,
+  spell2 as spell,
   stave,
+  unassemble,
   words
 };

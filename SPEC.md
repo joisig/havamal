@@ -6,6 +6,7 @@ Pipeline: verse → scansion and lexicon → Kjarni (IR) → interpreter. Planne
 
 ## 1. Form
 - Blocks are separated by blank lines. A block is either a six-line stanza or a one-line heading.
+- The first non-blank line may be the poem's name: `§` and any text. A `§` on any other line is an error. There are no other comments.
 - A stanza is two halves. Each half is a long line (two lines of text) and a full line.
 - A long line has 1–2 staves in its first line and exactly one in its second. A full line has 2–3 staves.
 - All staves in a long line, or in a full line, share one alliteration class.
@@ -66,8 +67,45 @@ Operations (heiti in `lexicon/ops.txt`; top of stack rightmost):
 
 Recursion through parts plus unbounded lists makes it Turing complete. About a million pending calls or loops trap as *of djúp endurkvæmni*; tail calls take no room.
 
-## 5. Kjarni as text
-`src/kjarni.ts` reads the IR as text, within the limits of verse: a condition and a then-branch hold 1–3 words, an else 1–6, a loop body 1–3, and a number without a numeral is built from those that have one. The syntax is at the top of that file. `tools/plan.ts` finds whether a program can be laid out so that every line alliterates, and in how many stanzas.
+## 5. Kjarni
+Kjarni (*kernel*) is the intermediate form of Hávamál. Every poem compiles to it, and it can also be written by hand as text, to try an algorithm before you put it in verse. `src/kjarni.ts` reads the text. `src/kcli.ts` runs it, and the web page has an editor for it (*Prototype in Kjarni*). Kjarni has the same values, operations, nouns and parts as the verse. It drops the metre but keeps the limits that the metre puts on a program, so a program that assembles can also be put in verse.
+
+**Tokens.** Whitespace separates tokens. Words run left to right on the stack, as in verse.
+
+| Token | Effect | In verse |
+|---|---|---|
+| `57` | push the number | a cardinal; see *Numbers* below |
+| `"ab"`, `"\n"` | push the text (JSON escapes; one line only) | a literal „…“; a single character is a genitive name or a *-rún* compound |
+| `#2` | take element 2 of a list or text (`#1`–`#9`) | an ordinal: *annar* |
+| `>x` | pop the top value and name it *x* | the indefinite form of a noun |
+| `$x` | push the value named *x* | the definite form of the noun |
+| `f()` | call the part *f* | any form of the part's noun |
+| `sort`, `add`, … | an operation, named as in section 3 | one of its heiti |
+| `map:` `filter:` `fold:` `scan:` `not:` | apply to the next token | *hver*, *sem*, *æ*, *ey*, *ekki* (section 4) |
+| `if( c \| t )`, `if( c \| t \| e )` | run *t* if *c* leaves 1, otherwise *e* | a half that opens with *Ef*; the else is the next half, which opens with *En* |
+| `while( c \| b )`, `until( c \| b )` | run *b* while (until) *c* leaves 1 | a half that opens with *Meðan* (*Unz*) |
+| `part f:`, `memo f:` | start the part *f*; `memo` remembers its answers | the heading *Fþáttur*, *Fþáttur Munins* |
+| `main:` | optional, and only as the first token | the stanzas before the first heading |
+| `; …` | a comment, from a `;` at the start of a line to its end | none; only the first line may name the poem (`§`) |
+
+Names after `>`, `$`, `part` and `memo` are any run of non-space characters; in `f()` they are letters, digits, `_` and `-`. Tokens before the first `part` or `memo` are the main program. Nouns follow the rules of section 3: shared when the main program binds them, otherwise the part's own or its caller's.
+
+**Limits from the verse.** A *word* is a token that needs a stave in verse. Text of one character counts 1, longer text 0, and a prefix counts as the word it applies to.
+- A condition holds 1–3 words, and so does a then-branch or a loop body: each is one line of verse. An else holds 1–6 words: a whole half.
+- A choice or loop cannot contain another choice or loop. Put the inner one in a part.
+- A prefix applies to one word, which cannot be a choice or a loop.
+
+**Numbers.** Only 0–12, 20, 30, …, 90, 100, 120 and 1000 have a numeral. Kjarni builds any other number from those as the verse must, and each part counts as a word: `57` is `50 7 add`, three words; `2024` is `2 1000 mul 20 4 add add`.
+
+**From verse to Kjarni.** In the web page, *← Poem as Kjarni* writes a poem as Kjarni, one line of Kjarni for each line of verse; the result assembles to the same program. `tools/plan.ts` and the page's planner find whether a Kjarni program can be laid out so that every line alliterates, and in how many stanzas.
+
+**Example.** The example poem *2024-01a* as Kjarni:
+
+```
+read lines map: words nums
+zip map: sort
+unpack absdiff sum print halt
+```
 
 ## 6. Tools
 See [README.md](README.md). Inflections come from BÍN (Beygingarlýsing íslensks nútímamáls, Stofnun Árna Magnússonar í íslenskum fræðum), CC BY-SA 4.0. `src/lexicon.json` is derived from it.

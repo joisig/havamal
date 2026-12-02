@@ -90,10 +90,18 @@ function half(ls: Line[], names: Set<string>): Instr[] {
   return emit(ls, names);
 }
 
+/** A poem may open with one line naming it: § and the name. It is the only line that is not verse. */
+const TITLE = /^\s*§/;
+const titleLine = (lines: string[]) => { const i = lines.findIndex((s) => s.trim()); return i >= 0 && TITLE.test(lines[i]) ? i : -1; };
+
 function readBlocks(src: string): Line[][] {
-  const blocks: Line[][] = [[]];
+  const blocks: Line[][] = [[]], lines = src.split("\n"), title = titleLine(lines);
   let base = 0;
-  src.split("\n").forEach((s, i) => { if (s.trim()) blocks.at(-1)!.push(readLine(s, i + 1, base)); else if (blocks.at(-1)!.length) blocks.push([]); base += s.length + 1; });
+  lines.forEach((s, i) => {
+    if (i !== title && TITLE.test(s)) fail(i + 1, "§ og nafn ljóðsins mega aðeins standa í fyrstu línu");
+    if (s.trim() && i !== title) blocks.at(-1)!.push(readLine(s, i + 1, base)); else if (blocks.at(-1)!.length) blocks.push([]);
+    base += s.length + 1;
+  });
   if (!blocks.at(-1)!.length) blocks.pop();
   return blocks;
 }
@@ -109,12 +117,14 @@ export function check(src: string): MalError[] {
   return out;
 }
 
-export type Kind = "op" | "god" | "sym" | "bind" | "get" | "num" | "ord" | "text" | "mod" | "small" | "heading" | "ornament";
+export type Kind = "op" | "god" | "sym" | "bind" | "get" | "num" | "ord" | "text" | "mod" | "small" | "heading" | "ornament" | "title";
 /** The kind of every word, for highlighting. Purely lexical: says nothing about whether the metre holds. */
 export function words(src: string): { start: number; end: number; kind: Kind; gloss?: string }[] {
   const out: { start: number; end: number; kind: Kind; gloss?: string }[] = [];
   let at = 0;
-  for (const line of src.split("\n")) {
+  const lines = src.split("\n"), title = titleLine(lines);
+  for (const [i, line] of lines.entries()) {
+    if (i === title) { const s = line.search(/\S/); out.push({ start: at + s, end: at + line.trimEnd().length, kind: "title" }); at += line.length + 1; continue; }
     const head = /þáttur(\s+munins)?\s*$/iu.test(line.normalize("NFC"));
     for (const m of line.matchAll(/„[^“]*“|[\p{L}\p{M}]+/gu)) {
       const w = m[0].normalize("NFC").toLowerCase(), small = SMALL.has(w);

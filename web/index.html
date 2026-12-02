@@ -13,16 +13,32 @@
   <div class="bar">
     <label for="poems">Example</label>
     <select id="poems"></select>
+    <label class="toggle"><input type="checkbox" id="proto"> Prototype in Kjarni</label>
+    <span id="target" class="seg" role="radiogroup" aria-label="Run and debug" hidden>
+      <label><input type="radio" name="target" value="kjarni"> Kjarni</label>
+      <label><input type="radio" name="target" value="verse" checked> Hávamál</label>
+    </span>
     <button id="run" class="primary">Run <kbd>⌘↵</kbd></button>
     <button id="stop" disabled>Stop</button>
     <button id="debug">Debug</button>
+    <button id="agree" title="Run both on the input and compare what they print" hidden>Compare</button>
   </div>
 </header>
 <main>
   <section class="work">
-    <label for="src">Poem</label>
-    <div class="editor"><pre id="paint" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" lang="is"></textarea></div>
-    <div id="problems" role="status"></div>
+    <div class="kbar" id="kbar" hidden><button id="tok" title="Replace the Kjarni with the poem, written as Kjarni">← Poem as Kjarni</button></div>
+    <div class="panes">
+      <div id="kcol" hidden>
+        <div class="lab"><label for="ksrc">Kjarni</label><span id="kplan" role="status"></span></div>
+        <div class="editor kj"><pre id="kpaint" aria-hidden="true"></pre><textarea id="ksrc" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+        <div id="kproblems" class="problems" role="status"></div>
+      </div>
+      <div>
+        <div class="lab"><label for="src">Poem</label></div>
+        <div class="editor"><pre id="paint" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" lang="is"></textarea></div>
+        <div id="problems" class="problems" role="status"></div>
+      </div>
+    </div>
     <div class="io">
       <div><div class="lab"><label for="input">Input</label><label class="file">Open a file<input id="file" type="file"></label></div><textarea id="input" spellcheck="false"></textarea></div>
       <div><div class="lab"><span>Output</span><span id="status"></span></div><pre id="output" tabindex="0"></pre></div>
@@ -45,10 +61,10 @@
       <p><b>Debug</b> runs a poem word by word and shows the stack, the nouns and the parts under way. <kbd>s</kbd> steps, <kbd>o</kbd> steps over a part or a map, <kbd>b</kbd> goes back, <kbd>c</kbd> continues to a breakpoint, <kbd>Esc</kbd> ends.</p>
 
       <h2>Where it comes from</h2>
-      <p>The verse is that of <a href="https://en.wikipedia.org/wiki/H%C3%A1vam%C3%A1l">Hávamál</a>, the sayings of the High One; <i>mál</i> also means language. The programming is inspired by <a href="https://en.wikipedia.org/wiki/Joy_(programming_language)">Joy</a>, where a program is words in a row working on a stack of values, with lists as values. Arithmetic on whole lists, and small words that change the next word, come from <a href="https://en.wikipedia.org/wiki/APL_(programming_language)">APL</a>.</p>
+      <p>The verse is that of <a href="https://en.wikipedia.org/wiki/H%C3%A1vam%C3%A1l">Hávamál</a>, the sayings of the High One; <i>mál</i> also means language. The programming is inspired by <a href="https://en.wikipedia.org/wiki/Joy_(programming_language)">Joy</a>, where a program is words in a row working on a stack of values, with lists as values. Arithmetic on whole lists, and small words that change the next word, come from <a href="https://en.wikipedia.org/wiki/APL_(programming_language)">APL</a>. We use <a href="https://github.com/joisig/havamal/blob/main/SPEC.md#5-kjarni">Kjarni</a> as our intermediate representation.</p>
 
       <h2>A stanza</h2>
-      <p>Six lines, two halves. Each half is a <em>long line</em> split over two lines, and a <em>full line</em> that alliterates with itself.</p>
+      <p>Six lines, two halves. Each half is a <em>long line</em> split over two lines, and a <em>full line</em> that alliterates with itself. A poem may open with one line that names it, after §: <i>§ Hávamál 5</i>. Nothing else in a poem is outside the verse.</p>
       <pre class="verse" data-paint>Greiðir sá best
    er greinir á milli,
 Sif ann þeim er safnar;
@@ -113,6 +129,10 @@ hverjum skal sæ safna.</pre>
 
       <h2>Filler that reads well</h2>
       <p>When a half needs a line with nothing to do, undo yourself: <i>geymir maðr og gleymir</i> (copy, drop), <i>neitar sá glaðr er neitar aftur</i> (negate twice, for numbers), <i>sundrar sá er sameinar</i> (unpack, pair).</p>
+
+      <h2>Prototype in Kjarni</h2>
+      <p>Tick <b>Prototype in Kjarni</b> to write the program first as Kjarni, the plain form the verse compiles to, beside the poem. Hover a Kjarni word to see the heiti that say it in verse, grouped by stave. Above the editor, the planner says how many stanzas the program needs, or where no stave fits. <b>Run</b> and <b>Debug</b> act on the side you choose; <b>Compare</b> runs both on the input and says whether they print the same. <b>← Poem as Kjarni</b> writes the poem as Kjarni, one line for each line of verse.</p>
+      <p>In Kjarni, words run left to right on a stack and are named as under Heiti. <code>5</code> pushes a number and <code>"ab"</code> a text. <code>#2</code> takes element 2. <code>&gt;x</code> names the top value and <code>$x</code> gives it back. <code>f()</code> calls a part, which <code>part f:</code> or <code>memo f:</code> starts. <code>map: filter: fold: scan: not:</code> act on the next word. <code>if( cond | then | else )</code>, <code>while( cond | body )</code> and <code>until( cond | body )</code> choose and repeat. A line that starts with <code>;</code> is a comment.</p>
     </article>
     <article id="heiti" class="pane" hidden>
       <p><label for="find">Find an operation, meaning or heiti</label><input id="find" type="search" placeholder="sum, sort, list…"></p>

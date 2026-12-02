@@ -1,5 +1,16 @@
 # Hávamál
 
+```
+Vits er þörf,              There is need of wits
+þeim er víða ratar;        for him who fares far;
+dælt er heima hvat;        things are simple at home;
+at augabragði verðr,       but will have eyebrows raised at him
+sá er ekki kann            he who knows nothing
+ok með snotrum sitr.       and sits with the wise.
+```
+
+*Hávamál, stanza 5*
+
 A programming language written in ljóðaháttur, the metre of the Old Norse poem Hávamál. *Mál* also means language.
 
 A word is code if and only if it carries the alliteration. Everything else is ornament.
@@ -32,7 +43,7 @@ You need [Deno](https://docs.deno.com/runtime/getting_started/installation/) 2.4
     deno run --allow-net --allow-read --allow-sys jsr:@std/http/file-server --port 8000 web
     # or: python3 -m http.server -d web 8000
 
-Then open http://localhost:8000. Hover over a word to see what it does.
+Then open http://localhost:8000. Hover over a word to see what it does. Tick **Prototype in Kjarni** to write Kjarni beside the poem: hover shows the heiti for each Kjarni word by stave, a planner says how many stanzas it needs, and **Compare** checks that both print the same.
 
 **Run a program written in Kjarni**, for trying an algorithm before versifying it:
 

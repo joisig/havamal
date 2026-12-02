@@ -1,4 +1,5 @@
 // Runs a poem word by word. Between words everything can be looked at; going back re-runs from the start.
+import { assemble } from "./kjarni.ts";
 import { compile, Halt, MalError, preview, start, type Task } from "./havamal.ts";
 
 export type View = {
@@ -12,7 +13,8 @@ export class Debugger {
   private m!: ReturnType<typeof start>;
   private out = ""; private steps = 0; private ended?: string; private past: number[] = [];
   private prog;
-  constructor(src: string, private input: string) { this.prog = compile(src); this.load(); }
+  /** `kjarni`: the source is Kjarni text, not verse. */
+  constructor(src: string, private input: string, kjarni = false) { this.prog = kjarni ? assemble(src) : compile(src); this.load(); }
   private load() {
     this.out = ""; this.steps = 0; this.ended = undefined;
     this.m = start(this.prog, this.input, (s) => { this.out += s + "\n"; if (this.out.length > 1_000_000) throw new MalError("Stopped: more than a million characters of output."); }, { keepTails: true });
