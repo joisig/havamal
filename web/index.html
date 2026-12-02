@@ -117,8 +117,16 @@ hverjum skal sæ safna.</pre>
 
       <h2>Parts</h2>
       <p>A heading such as <i>Dómsþáttur</i> opens a part named by the noun <i>dómur</i>. Any form of that noun then calls it. Stanzas before the first heading are the main program.</p>
-      <p><i>Dómsþáttur Munins</i> remembers its answers. It must take one value (use a pair for two) and leave one, and may not print, change shared nouns or read its caller's.</p>
       <p>To filter or map with a local noun, put the test in a part of its own that reads the noun: <i>þeim sem vík</i> keeps what <i>Víkurþáttur</i> answers 1 for.</p>
+
+      <h2>Memory: Muninn</h2>
+      <p>Add <i>Munins</i> to a heading, after Óðinn's raven of memory, and the part remembers its answers: <i>Fossþáttur Munins</i>. When it is called again with a value it has seen, it gives back the answer at once, without running. Use it for a recursive part that meets the same values many times, such as counting paths through a grid. The example 2024-10a does this. In Kjarni, start the part with <code>memo foss:</code>.</p>
+      <ul>
+        <li>It takes one value and leaves one. For two or more, pass a pair or a list.</li>
+        <li>The value is the key to its memory: a number, a text, or a list of these. A map or a queue is an error.</li>
+        <li>It may read shared nouns, but not its caller's. It may not print, read input, halt or bind a shared noun, and nor may any part it calls.</li>
+        <li>Binding a shared noun anywhere makes every part forget.</li>
+      </ul>
 
       <h2>Characters</h2>
       <p>Some names, in the genitive, are a character: <i>Hárbarðs</i> is <code>-</code>, <i>lyngorms</i> is <code>@</code>. In other cases they are gods like any other. A compound in <i>-rún</i> is its first letter: <i>limrún</i> is <code>l</code>, <i>limrúnin</i> is <code>L</code>. Longer text goes in „…“, outside the metre.</p>
