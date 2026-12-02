@@ -1,0 +1,74 @@
+# op: heiti (lemma/BÍN word class). so=verb, kk/kvk/hk=noun, lo=adjective, =form: literal forms only
+read: heyra/so nema/so lesa/so fregna/so spyrja/so þiggja/so athuga/so
+lines: hending/kvk lína/kvk vísuorð/hk strengur/kk
+sections: vísa/kvk erindi/hk stef/hk bálkur/kk kafli/kk
+words: orð/hk mál/hk nafn/hk sögn/kvk heiti/hk
+chars: rún/kvk stafur/kk galdur/kk letur/hk
+nums: tala/kvk gildi/hk upphæð/kvk númer/hk þyngd/kvk mörk/kvk virði/hk
+split: slíta/so höggva/so klippa/so sníða/so saxa/so brytja/so
+print: segja/so kveða/so mæla/so rista/so birta/so flytja/so þylja/so yrkja/so hrópa/so nefna/so
+pad: breikka/so rétta/so teygja/so
+halt: deyja/so hætta/so þagna/so falla/so sofna/so enda/so ljúka/so
+dup: muna/so geyma/so herma/so tvöfalda/so endurtaka/so
+drop: gleyma/so fleygja/so sleppa/so kasta/so týna/so drepa/so afneita/so
+swap: víxla/so skipta/so býta/so
+add: auka/so bæta/so leggja/so hlaða/so fjölga/so
+sub: draga/so minnka/so rýra/so taka/so skerða/so lækka/so
+mul: margfalda/so stækka/so þenja/so efla/so blása/so
+div: deila/so hluta/so brjóta/so kljúfa/so
+mod: afgangur/kk leif/kvk moli/kk hrat/hk rest/kvk
+absdiff: greina/so skilja/so fjarlægð/kvk aðskilja/so
+eq: jafn/lo líkur/lo =samur =sömu =samt =sama =sami hæfa/so passa/so tvífari/kk
+gt: =stærri =stærra =meiri =meira =hærri =hærra =fleiri =ríkari =ríkara =æðri =öflugri =öflugra =göfugri =göfugra
+lt: =lægri =lægra =færri =smærri =smærra =rýrri =veikari =veikara =síðri =síðra
+and: fylgja/so krefja/so binda/so heimta/so gæta/so
+or: leyfa/so duga/so vilja/so kjósa/so freista/so
+sum: safna/so heild/kvk summa/kvk reikna/so afrakstur/kk gróði/kk fengur/kk
+count: telja/so lengd/kvk fjöldi/kk mergð/kvk stærð/kvk kanna/so
+max: hámark/hk konungur/kk drottinn/kk jarl/kk toppur/kk
+min: lágmark/hk þræll/kk botn/kk kot/hk
+sort: skipa/so raða/so stilla/so flokka/so temja/so beisla/so
+reverse: snúa/so velta/so hvolfa/so umturna/so bylta/so
+zip: tvinna/so vefa/so flétta/so hnýta/so spinna/so sauma/so
+pair: gifta/so para/so sameina/so trúlofa/so
+unpack: greiða/so leysa/so rekja/so sundra/so opna/so rjúfa/so
+last: =síðasti =síðasta =síðustu =síðastur =síðast =síðustum =aftasti =aftasta =öftustu =aftast =hinsti =hinsta =hinstu =hinstur =hinstum
+tail: hali/kk sporður/kk tagl/hk
+concat: skeyta/so splæsa/so tengja/so bræða/so
+append: hýsa/so fóstra/so ala/so vista/so rækta/so
+empty: tóm/hk auðn/kvk fátækt/kvk
+range: bil/hk leið/kvk ferð/kvk slóð/kvk
+index: velja/so finna/so benda/so sækja/so grípa/so
+member: rúma/so innihalda/so þekkja/so kenna/so luma/so
+freq: tíðni/kvk manntal/hk úttekt/kvk hlutdeild/kvk
+unique: aðgreina/so grisja/so sía/so hreinsa/so fága/so
+steps: skref/hk þrep/hk stig/hk mismunur/kk hækkun/kvk vöxtur/kk
+pairs: maki/kk tvíburi/kk samfella/kvk
+neg: hafna/so venda/so neita/so bregða/so
+none: =mangi =manngi =engi =vætki
+any: =nokkur =nokkuð =nokkurn =nokkrir =nokkrar =nokkrum
+map: skrá/kvk hirsla/kvk bók/kvk
+put: festa/so setja/so grafa/so rita/so varðveita/so
+getor: leita/so vænta/so giska/so reyna/so ætla/so
+delete: eyða/so afmá/so
+keys: lykill/kk bústaður/kk
+values: inntak/hk
+set: mengi/hk hópur/kk drótt/kvk sveit/kvk
+grid: tafl/hk reitur/kk grund/kvk akur/kk byggð/kvk
+n4: granni/kk nágranni/kk fjórðungur/kk
+n8: hirð/kvk umgjörð/kvk nálægð/kvk
+flatten: fletja/so slétta/so
+frompairs: ættartala/kvk kynkvísl/kvk þula/kvk
+text: texti/kk áletrun/kvk
+pow: máttur/kk styrkur/kk
+ints: tína/so plokka/so sigta/so vinsa/so eima/so
+take: upphaf/hk byrjun/kvk fanga/so spara/so
+skip: framhald/hk eftirleikur/kk niðurlag/hk varpa/so
+queue: dís/kvk valkyrja/kvk hamingja/kvk gyðja/kvk
+enqueue: dýrka/so blóta/so helga/so fórna/so signa/so
+dequeue: kalla/so vekja/so laða/so dreyma/so
+xor: =hamskipti =hamskiptin =hamskiptum =hamskipta =hamskiptunum =hamskiptanna umskiptingur/kk gervi/hk seiður/kk
+band: =svaðilfari =svaðilfara meri/kvk stóðhestur/kk hryssa/kvk
+bor: =sleipnir =sleipni =sleipnis folald/hk trippi/hk afkvæmi/hk
+shl: stökkva/so hlaupa/so þeysa/so
+shr: hopa/so bakka/so tölta/so

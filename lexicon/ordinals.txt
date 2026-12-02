@@ -1,0 +1,9 @@
+1 =fyrsti =fyrsta =fyrstu =fyrstur =fyrst =fyrstan =fyrstum
+2 =annar =önnur =annað =annan =aðra =öðrum =annars =annarrar =annarri =öðru
+3 =þriðji =þriðja =þriðju
+4 =fjórði =fjórða =fjórðu
+5 =fimmti =fimmta =fimmtu
+6 =sjötti =sjötta =sjöttu
+7 =sjöundi =sjöunda =sjöundu
+8 =áttundi =áttunda =áttundu
+9 =níundi =níunda =níundu

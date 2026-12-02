@@ -1,0 +1,24 @@
+0 núll/hk =núll =ekkert =engu =enginn =engum
+1 =einn =ein =eitt =eins =einu =einum =einni =einnar
+2 =tveir =tvær =tvö =tveim =tveimur =tveggja =tvenna =tvennt =par
+3 =þrír =þrjár =þrjú =þrem =þremur =þriggja =þrenna =þrennt
+4 =fjórir =fjórar =fjögur =fjórum =fjögurra
+5 =fimm
+6 =sex
+7 =sjö
+8 =átta
+9 =níu
+10 =tíu =tugur =tug =tugi
+11 =ellefu
+12 =tólf =tylft
+20 =tuttugu
+30 =þrjátíu
+40 =fjörutíu
+50 =fimmtíu
+60 =sextíu
+70 =sjötíu
+80 =áttatíu
+90 =níutíu
+100 =hundrað =hundraði =hundraðs
+120 =stórhundrað
+1000 =þúsund

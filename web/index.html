@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hávamál</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Hávamál</h1>
+  <p>A programming language in ljóðaháttur. Only the staves do the work. <a href="https://github.com/joisig/havamal">Source on GitHub</a></p>
+  <div class="bar">
+    <label for="poems">Example</label>
+    <select id="poems"></select>
+    <button id="run" class="primary">Run <kbd>⌘↵</kbd></button>
+    <button id="stop" disabled>Stop</button>
+    <button id="debug">Debug</button>
+  </div>
+</header>
+<main>
+  <section class="work">
+    <label for="src">Poem</label>
+    <div class="editor"><pre id="paint" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" lang="is"></textarea></div>
+    <div id="problems" role="status"></div>
+    <div class="io">
+      <div><div class="lab"><label for="input">Input</label><label class="file">Open a file<input id="file" type="file"></label></div><textarea id="input" spellcheck="false"></textarea></div>
+      <div><div class="lab"><span>Output</span><span id="status"></span></div><pre id="output" tabindex="0"></pre></div>
+    </div>
+  </section>
+  <aside>
+    <nav role="tablist">
+      <button role="tab" data-tab="guide" aria-selected="true">Guide</button>
+      <button role="tab" data-tab="heiti" aria-selected="false">Heiti</button>
+      <button role="tab" data-tab="names" aria-selected="false">Names</button>
+      <button role="tab" data-tab="ir" aria-selected="false">Kjarni</button>
+      <button role="tab" data-tab="debugger" aria-selected="false">Debugger</button>
+    </nav>
+    <article id="guide" class="pane">
+      <h2>The law of staves</h2>
+      <p>A word is code if and only if it carries the alliteration. Everything else is ornament, there for sense and sound. The compiler holds you to it in both directions:</p>
+      <ul><li>a program word that does not alliterate is an error,</li><li>so is an unknown word that does.</li></ul>
+      <p>In the editor, <b class="k-op">program words</b> are red, <b class="k-god">gods</b> who only lend a stave are blue, and <b class="k-mod">small words that act</b> are underlined. Hover over any word, or press <kbd>F1</kbd> with the cursor in it, to see what it does, which words it takes from and gives to, and, after a run, the values.</p>
+
+      <p><b>Debug</b> runs a poem word by word and shows the stack, the nouns and the parts under way. <kbd>s</kbd> steps, <kbd>o</kbd> steps over a part or a map, <kbd>b</kbd> goes back, <kbd>c</kbd> continues to a breakpoint, <kbd>Esc</kbd> ends.</p>
+
+      <h2>Where it comes from</h2>
+      <p>The verse is that of <a href="https://en.wikipedia.org/wiki/H%C3%A1vam%C3%A1l">Hávamál</a>, the sayings of the High One; <i>mál</i> also means language. The programming is inspired by <a href="https://en.wikipedia.org/wiki/Joy_(programming_language)">Joy</a>, where a program is words in a row working on a stack of values, with lists as values. Arithmetic on whole lists, and small words that change the next word, come from <a href="https://en.wikipedia.org/wiki/APL_(programming_language)">APL</a>.</p>
+
+      <h2>A stanza</h2>
+      <p>Six lines, two halves. Each half is a <em>long line</em> split over two lines, and a <em>full line</em> that alliterates with itself.</p>
+      <pre class="verse" data-paint>Greiðir sá best
+   er greinir á milli,
+Sif ann þeim er safnar;
+kveður sá satt
+   er Kvasi treystir,
+þó mun Dvalinn deyja.</pre>
+      <ul>
+        <li><b>Long line:</b> one or two staves in its first part, exactly one in its second.</li>
+        <li><b>Full line:</b> two or three staves.</li>
+        <li><b>Sounds:</b> all vowels and <i>j</i> alliterate together. <i>sp st sk sl sm sn</i> each only with themselves. <i>hv</i> goes with <i>k</i>.</li>
+        <li><b>Gods</b> carry a stave and do nothing, at most one to a long line or a full line. They are listed under Names.</li>
+        <li><b>Small words</b> (<i>og, er, sá, skal, þó…</i>) never count.</li>
+      </ul>
+
+      <h2>How it runs</h2>
+      <p>Words act in reading order on a stack. The stanza above, given two lists of numbers as a pair:</p>
+      <table><tbody>
+        <tr><td><i>Greiðir</i></td><td>unpack the pair</td></tr>
+        <tr><td><i>greinir</i></td><td>absolute differences</td></tr>
+        <tr><td><i>safnar</i></td><td>sum</td></tr>
+        <tr><td><i>kveður</i></td><td>print</td></tr>
+        <tr><td><i>deyja</i></td><td>halt</td></tr>
+      </tbody></table>
+      <p>Any inflected form will do: <i>safna, safnar, safnaði, safni</i>. Each operation has several synonyms, its <em>heiti</em>; find one with the right initial under Heiti. Arithmetic and comparison work on whole lists.</p>
+
+      <h2>Numbers</h2>
+      <p>Cardinals push a number: <i>þrír, fimmtíu, hundrað</i>. Ordinals take an element, counting from 1: <i>fyrsti, annar, þriðji</i>.</p>
+
+      <h2>Nouns are variables</h2>
+      <p>The indefinite form takes the top value and names it; the definite form gives it back. <i>Garð skal reisa og garðsins vitja</i> binds, then reads. A noun bound in the main program is shared with every part. A noun a part binds is its own, and a noun it reads without binding is its caller's. The nouns are listed under Names.</p>
+
+      <h2>Small words that act</h2>
+      <table><tbody>
+        <tr><td><i>hver, hvor</i> (any form but <i>hvort</i>)</td><td>map the next program word over a list</td></tr>
+        <tr><td><i>sem</i></td><td>filter by it</td></tr>
+        <tr><td><i>æ</i></td><td>fold with it</td></tr>
+        <tr><td><i>ey</i></td><td>scan: a fold that keeps every step</td></tr>
+        <tr><td><i>ekki, eigi, skalat, erat</i></td><td>negate its answer</td></tr>
+      </tbody></table>
+      <p>The word they act on must come in the same half.</p>
+
+      <h2>Choice and repetition</h2>
+      <p>A half that opens with <i>Ef</i> is an if: the long line is the condition, the full line the consequence. If the next half opens with <i>En</i>, that whole half is the else. <i>Meðan</i> repeats its full line while the long line holds; <i>Unz</i> repeats until it does.</p>
+      <pre class="verse" data-paint>Ef hermir „out“
+   hæfir gesti,
+afneitar einn gumi;
+en brunninn skal býta
+   og benda á,
+hverjum skal sæ safna.</pre>
+
+      <h2>Parts</h2>
+      <p>A heading such as <i>Dómsþáttur</i> opens a part named by the noun <i>dómur</i>. Any form of that noun then calls it. Stanzas before the first heading are the main program.</p>
+      <p><i>Dómsþáttur Munins</i> remembers its answers. It must take one value (use a pair for two) and leave one, and may not print, change shared nouns or read its caller's.</p>
+      <p>To filter or map with a local noun, put the test in a part of its own that reads the noun: <i>þeim sem vík</i> keeps what <i>Víkurþáttur</i> answers 1 for.</p>
+
+      <h2>Characters</h2>
+      <p>Some names, in the genitive, are a character: <i>Hárbarðs</i> is <code>-</code>, <i>lyngorms</i> is <code>@</code>. In other cases they are gods like any other. A compound in <i>-rún</i> is its first letter: <i>limrún</i> is <code>l</code>, <i>limrúnin</i> is <code>L</code>. Longer text goes in „…“, outside the metre.</p>
+
+      <h2>Dísir and shape-shifters</h2>
+      <p>A <i>dís</i> is a priority queue: <i>dýrka</i> or <i>blóta</i> puts a value in, <i>kalla</i> or <i>vekja</i> takes out the smallest. Lists compare item by item, so queue pairs of cost and place.</p>
+      <p>For bits, <i>hamskipti</i> is xor: shift shape twice and you are yourself again. <i>Svaðilfari</i> is and, what the parents share; <i>Sleipnir</i> is or, what the foal gets from either.</p>
+
+      <h2>Filler that reads well</h2>
+      <p>When a half needs a line with nothing to do, undo yourself: <i>geymir maðr og gleymir</i> (copy, drop), <i>neitar sá glaðr er neitar aftur</i> (negate twice, for numbers), <i>sundrar sá er sameinar</i> (unpack, pair).</p>
+    </article>
+    <article id="heiti" class="pane" hidden>
+      <p><label for="find">Find an operation, meaning or heiti</label><input id="find" type="search" placeholder="sum, sort, list…"></p>
+      <p><label for="initial">Alliterating with</label><select id="initial"></select></p>
+      <div id="ops"></div>
+    </article>
+    <article id="names" class="pane" hidden>
+      <h2>Gods, places and heirlooms</h2>
+      <p>These lend a stave and do nothing, at most one to a long line or a full line. Those that also appear under Characters push their character in the genitive.</p>
+      <table id="gods"></table><p id="godless"></p>
+      <h2>Characters</h2><table id="symbols"></table>
+      <h2>Numerals</h2><p id="numerals" class="flow"></p>
+      <h2>Nouns</h2><p id="nouns" class="flow"></p>
+    </article>
+    <article id="debugger" class="pane" hidden>
+      <div class="dbar">
+        <button id="d-step" title="Run one word (s)">Step</button>
+        <button id="d-over" title="Run one word and everything it sets going (o)">Over</button>
+        <button id="d-back" title="Undo the last move (b)">Back</button>
+        <button id="d-go" title="Run to the next breakpoint or the end (c)">Continue</button>
+        <button id="d-end" title="Leave the debugger (Esc)">End</button>
+      </div>
+      <p id="d-help">Press Debug to run the poem word by word. <kbd>Alt</kbd>-click a word, or press <kbd>F9</kbd> with the cursor in it, to set a breakpoint.</p>
+      <div id="d-view" hidden>
+        <p id="d-where"></p>
+        <h2>Stack</h2><div id="d-stack"></div>
+        <h2>Nouns</h2><table id="d-nouns"></table>
+        <h2>Under way</h2><p id="d-chain"></p>
+      </div>
+    </article>
+    <article id="ir" class="pane" hidden><p>The poem as Kjarni, the intermediate form that runs.</p><pre id="irtext"></pre></article>
+  </aside>
+</main>
+<div id="card" role="tooltip" hidden></div>
+<footer>Inflections from BÍN, Beygingarlýsing íslensks nútímamáls, © Stofnun Árna Magnússonar í íslenskum fræðum, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

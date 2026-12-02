@@ -1,0 +1,36 @@
+# symbol: genitives (push the symbol) | other forms (no-ops, like any god)
+space: ginnungagaps élivága | ginnungagap ginnungagapi
+newline: naglfars vimrar | naglfar naglfari vimur
+.: ýmis brimis aurgelmis þrúðgelmis | ýmir ými brimir brimi aurgelmir aurgelmi þrúðgelmir þrúðgelmi
+#: miðgarðs ásgarðs þrymheims | miðgarður miðgarð miðgarði ásgarður ásgarð ásgarði þrymheimur þrymheim þrymheimi
+@: jörmungands lyngorms níðhöggs góins móins | jörmungandur jörmungand jörmungandi lyngormur lyngorm lyngormi níðhöggur níðhögg níðhöggi góinn góin góni móinn móin móni
+-: gungnis hárbarðs fjölnis | gungnir gungni hárbarður hárbarð hárbarði fjölnir fjölni
+|: yggdrasils læraðs barnstokks | yggdrasill yggdrasil yggdrasli læraður lærað læraði barnstokkur barnstokk barnstokki
+^: týs himinbjarga | týr tý himinbjörg himinbjörgum
+<: fenris hróðvitnis vánagands | fenrir fenri hróðvitnir hróðvitni vánagandur vánagand vánagandi
+>: garms mánagarms | garmur garm garmi mánagarmur mánagarm mánagarmi
+=: bifrastar gjallarbrúar ásbrúar | bifröst gjallarbrú ásbrú
+&: gleipnis læðings | gleipnir gleipni læðingur læðing læðingi
++: mjölnis þórs | mjölnir mjölni þór þóri
+*: aurvandils dellings | aurvandill aurvandil aurvandli dellingur delling dellingi
+~: ægis hlés gymis | ægir ægi hlér hlé gymir gymi
+$: fáfnis hreiðmars regins andvaranauts | fáfnir fáfni hreiðmar hreiðmari reginn regin andvaranautur andvaranaut andvaranauti
+0: draupnis | draupnir draupni
+?: vafþrúðnis gagnráðs | vafþrúðnir vafþrúðni gagnráður gagnráð gagnráði
+!: hrungnis þryms geirröðar | hrungnir hrungni þrymur þrym þrymi geirröður geirröð geirröði
+:: hugins | huginn hugin hugni
+;: munins | muninn munin munni
+,: ratatosks dáins | ratatoskur ratatosk ratatoski dáinn dáin dáni
+/: grams tyrfings lævateins | gramur tyrfingur tyrfing tyrfingi lævateinn lævatein lævateini
+\: skofnungs mistilteins | skofnungur skofnung skofnungi mistilteinn mistiltein mistilteini
+(: hymis gjallarhorns | hymir hymi gjallarhorn gjallarhorni
+): eldhrímnis óðreris | eldhrímnir eldhrímni óðrerir óðreri
+[: valhallar | valhöll
+]: bilskirnis | bilskirnir bilskirni
+{: sessrúmnis | sessrúmnir sessrúmni
+}: breiðabliks | breiðablik breiðabliki
+%: kvasis | kvasir kvasi
+': ullar | ullur ull ulli
+": loddfáfnis | loddfáfnir loddfáfni
+_: vígríðar | vígríður vígríði
+`: dvalins | dvalinn dvalin dvalni
